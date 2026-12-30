@@ -1,0 +1,51 @@
+@import "tailwindcss" source(none);
+@source "../templates";
+@source "../static/app.js";
+
+@theme {
+  --font-sans: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --color-ink: #1d1b3a;
+  --color-soft: #55536f;
+  --color-line: #d3d7e6;
+  --color-ground: #e6e9f4;
+  --color-act: #5546d6;
+  --color-good: #0a6b4b;
+  --color-bad: #b3261e;
+  --color-warn: #ffe3a8;
+}
+
+@layer base {
+  body { @apply bg-ground text-ink antialiased; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-act; }
+  button, summary, select { cursor: pointer; }
+}
+
+@layer components {
+  .panel { @apply rounded-2xl bg-white p-5 shadow-sm shadow-ink/10 sm:p-6; }
+  .btn { @apply inline-flex items-center justify-center rounded-full bg-act px-5 py-2.5 text-sm font-bold text-white hover:bg-ink disabled:cursor-not-allowed disabled:bg-line disabled:text-soft; }
+  .btn-plain { @apply inline-flex items-center justify-center rounded-full border border-line bg-white px-4 py-2 text-sm font-bold hover:border-ink disabled:cursor-not-allowed disabled:text-soft/70 disabled:hover:border-line; }
+  .field { @apply mt-1 block w-full min-w-0 rounded-lg border border-line bg-white px-3 py-2 text-sm; }
+  .file { @apply mt-1 block w-full rounded-lg border-2 border-dashed border-line p-3 text-sm file:mr-3 file:rounded-full file:border-0 file:bg-ink file:px-4 file:py-1.5 file:text-sm file:font-bold file:text-white; }
+  .label { @apply text-sm font-bold; }
+
+  /* An entry pass: details on the left, a coloured stub on the right, notches where they meet. */
+  .pass { @apply grid min-h-36 grid-cols-[1fr_7rem]; filter: drop-shadow(0 2px 3px rgb(29 27 58 / .13)); }
+  .pass-main { @apply min-w-0 rounded-l-2xl bg-white px-5 py-4; --x: 100%; }
+  .pass-stub { @apply relative flex flex-col items-center justify-center rounded-r-2xl border-l-2 border-dashed border-white/60 bg-(--c) px-2 text-center text-white; --x: 0; }
+  .pass-off { @apply bg-[#c9cede] text-ink; }
+  /* The event name, stamped in the empty bottom corner of the stub. */
+  .stamp { @apply pointer-events-none absolute right-2 bottom-4 line-clamp-2 w-max max-w-24 -rotate-12 rounded border-2 border-current px-1 py-0.5 text-[0.6rem] leading-3 font-extrabold uppercase opacity-75 select-none; outline: 1px solid; outline-offset: 1px; }
+  .pass-main, .pass-stub {
+    mask: radial-gradient(circle 9px at var(--x) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+          radial-gradient(circle 9px at var(--x) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  }
+}
+
+/* The live board has its own look, made for a projector. */
+@layer components {
+  .board { @apply min-h-screen bg-[#0c2a2d] text-white tabular-nums; font-family: "DIN Alternate", Bahnschrift, "Avenir Next Condensed", "Arial Narrow", sans-serif; }
+  .board-row { @apply grid grid-cols-[4.6em_1fr_6em] items-center gap-3 bg-[#12373b] px-4 py-2; }
+  .board-row.changed { animation: board-change 1.9s ease-out; }
+}
+@keyframes board-change { 0%, 40% { background: #2f7f86; } }
+@media (prefers-reduced-motion: reduce) { .board-row.changed { animation: none; outline: 2px solid #ffd23f; } }

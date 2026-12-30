@@ -1,0 +1,17 @@
+team_id,team_name,event_id,lead_code
+T01,Code Crafters,E1,T01-L
+T02,Byte Squad,E1,T02-L
+T03,Null Pointers,E1,T03-L
+T04,Pixel Pirates,E1,T04-L
+T05,Tie Breakers,E1,T05-L
+T06,Lost Packets,E1,T06-L
+T07,Late Binding,E2,T07-L
+T08,Merge Conflict,E2,T08-L
+T09,Slow Upload,E2,T09-L
+T10,Early Birds,E2,T10-L
+T11,Edge Cases,E2,T11-L
+T12,Ghost Process,E3,T12-L
+T13,Twin Threads,E3,T13-L
+T14,Shared Memory,E3,T14-L
+T15,Pointer Swap,E3,T15-L
+T16,Clean Code,E3,T16-L

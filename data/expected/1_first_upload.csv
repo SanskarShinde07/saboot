@@ -1,0 +1,17 @@
+team_id,status,completion_time,lead_scan_id,member_scan_id,note
+T01,Qualified,2026-12-30 09:10,S001,S003,Exact repeat of S003 counts once
+T02,Unconfirmed,,,,Only the lead scanned
+T03,Unconfirmed,,,,Lead has not scanned
+T04,Qualified,2026-12-30 09:25,S010,S009,Member arrived before the lead
+T05,Qualified,2026-12-30 09:11,S011,S012,Tie: S011 is chosen over S015
+T06,Unconfirmed,,,,Member scanned at the wrong venue
+T07,Unconfirmed,,,,Member scanned after the window closed
+T08,Unconfirmed,,,,S019 is in conflict
+T09,Unconfirmed,,,,Member scan has not been uploaded
+T10,Qualified,2026-12-30 10:15,S021,S022,An earlier member scan is still to be uploaded
+T11,Qualified,2026-12-30 10:30,S023,S024,Scans exactly at the window start and end
+T12,Unconfirmed,,,,Nobody scanned
+T13,Qualified,2026-12-30 10:12,S025,S026,Tie: S026 is chosen over S027
+T14,Qualified,2026-12-30 10:14,S028,S029,Normal
+T15,Unconfirmed,,,,Only the lead scanned
+T16,Qualified,2026-12-30 10:22,S031,S032,Normal

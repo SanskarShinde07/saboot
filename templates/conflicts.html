@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Conflicts{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-extrabold">Conflicts</h1>
+{% if cards %}
+<p class="mt-1 max-w-2xl text-soft">These scan IDs arrived with different details. No version counts until a volunteer confirms one.</p>
+<form method="post" action="{{ url_for('confirm') }}" class="mt-5">
+  <label for="volunteer" class="label">Volunteer name</label>
+  <input id="volunteer" name="volunteer" value="{{ volunteer }}" required autocomplete="off" class="field max-w-xs">
+  {% for card in cards %}
+  <section class="panel mt-5">
+    <h2 class="text-lg font-extrabold">Scan {{ card.scan_id }}</h2>
+    <div class="mt-4 grid gap-4 min-[30rem]:grid-cols-2">
+      {% for o in card.options %}
+      {% set others = card.options|reject("equalto", o)|list %}
+      <div class="flex flex-col rounded-xl border border-line p-4">
+        <h3 class="font-bold">Version {{ loop.index }}</h3>
+        <dl class="mt-2 grid grid-cols-[4rem_1fr] gap-y-1 text-sm">
+          {% for label, key in [("Person", "participant_code"), ("Venue", "venue"), ("Time", "scan_time"), ("Gate", "gate_id")] %}
+          {% set differs = others|rejectattr(key, "equalto", o[key])|list %}
+          <dt class="text-soft">{{ label }}</dt>
+          <dd><span class="tabular-nums {{ 'rounded bg-warn px-1.5 font-bold' if differs }}">{{ o[key]|short if key == "scan_time" else (o[key] or "–") }}</span>{% if differs %}<span class="sr-only"> (different)</span>{% endif %}</dd>
+          {% endfor %}
+        </dl>
+        <p class="mt-4 text-sm font-bold">If you confirm this:</p>
+        <ul class="mt-1 mb-4 text-sm">
+          {% for c in o.effects %}
+          <li><b>{{ c.team_id }} {{ c.team_name }}</b>: {{ c.change_type|lower }}{% if c.new_pair %}, {{ c.new_pair|join(" + ") }} at {{ c.new_time|short }}{% endif %}</li>
+          {% else %}<li class="text-soft">No team changes.</li>{% endfor %}
+        </ul>
+        <button name="choice" value="{{ o.choice }}" class="btn-plain mt-auto">Confirm version {{ loop.index }}</button>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</form>
+{% else %}
+<p class="panel mt-5 text-soft">There are no open conflicts.</p>
+{% endif %}
+
+{% if store.decisions %}
+<h2 class="mt-10 text-lg font-extrabold">Confirmed by volunteers</h2>
+<ul class="panel mt-3 divide-y divide-line py-1! sm:py-2!">
+  {% for scan_id, d in store.decisions|dictsort %}
+  <li class="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+    <span><b>{{ scan_id }}</b>: {{ d.version[0] }}, {{ d.version[1] }}, {{ d.version[2]|short }}. Confirmed by {{ d.volunteer }} at {{ d.decided_at|short }}.
+      {% if scan_id in conflicts %}<b class="text-bad">A new version has arrived, so confirm it again.</b>{% endif %}</span>
+    <form method="post" action="{{ url_for('reopen') }}"><button name="scan_id" value="{{ scan_id }}" class="btn-plain py-1.5">Reopen</button></form>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

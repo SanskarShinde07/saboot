@@ -1,0 +1,17 @@
+team_id,status,completion_time,lead_scan_id,member_scan_id,note
+T01,Qualified,2026-12-30 09:10,S001,S003,Pair changed back after S003 is confirmed
+T02,Unconfirmed,,,,Only the lead scanned
+T03,Unconfirmed,,,,Lead has not scanned
+T04,Qualified,2026-12-30 09:25,S010,S009,No change
+T05,Qualified,2026-12-30 09:11,S011,S012,No change
+T06,Unconfirmed,,,,Member scanned at the wrong venue
+T07,Unconfirmed,,,,Member scanned after the window closed
+T08,Qualified,2026-12-30 09:45,S018,S019,Attendance gained after S019 is confirmed
+T09,Qualified,2026-12-30 09:55,S020,S034,No change
+T10,Qualified,2026-12-30 09:58,S021,S035,No change
+T11,Qualified,2026-12-30 10:30,S023,S024,No change
+T12,Unconfirmed,,,,Nobody scanned
+T13,Qualified,2026-12-30 10:12,S025,S026,No change
+T14,Qualified,2026-12-30 10:14,S028,S029,Attendance gained after S029 is confirmed
+T15,Unconfirmed,,,,S029 was confirmed for T14
+T16,Qualified,2026-12-30 10:22,S031,S032,No change
