@@ -262,3 +262,13 @@ def test_csv_guide(web):
         post(web, "/confirm", volunteer="V", choice=json.dumps([row["scan_id"], engine.version_of(row)]))
     assert numbers(web) == (10, 0)
     assert download() != expected
+
+
+# ---------- The GitHub Pages version ----------
+
+def test_pages_version_lists_every_file():
+    root = DATA.parent
+    listed = re.search(r"const FILES = `(.*?)`", (root / "index.html").read_text(), re.S)[1].split()
+    needed = [root / "app.py", *(root / "checkin").glob("*.py"), *(root / "static").iterdir(),
+              *(root / "templates").glob("*.html"), *DATA.rglob("*.csv")]
+    assert sorted(listed) == sorted(p.relative_to(root).as_posix() for p in needed)

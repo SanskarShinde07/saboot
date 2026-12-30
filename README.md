@@ -26,6 +26,16 @@ py -m venv .venv
 
 Then open http://localhost:5050 in a browser. Press Ctrl+C in the terminal to stop the app.
 
+## Run it on GitHub Pages
+
+GitHub Pages can only serve files, so `index.html` runs the same Python app inside the visitor's browser with [Pyodide](https://pyodide.org). `sw.js` passes each page request to it. There is only one set of rules: `checkin/engine.py`.
+
+- In the repository's **Settings → Pages**, choose **Deploy from a branch**, then the branch and **/ (root)**.
+- Starting needs internet and downloads about 6 MB. Later starts are faster.
+- Each visitor has their own data, saved in their browser. Two laptops don't share scans.
+- Keep the first tab open while you use the live board, because the app runs in that tab.
+- If you add a file that the app needs, add it to `FILES` in `index.html`. A test checks this.
+
 ## Built with
 
 Python and Flask, HTML, Tailwind CSS and a little JavaScript. The finished CSS is in `static/app.css`, so you don't need Node.js to run the app.
