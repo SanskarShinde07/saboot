@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_pass.html" import team_pass %}
+{% block title %}Teams{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-extrabold">Qualified teams</h1>
+  <p class="flex flex-wrap gap-2">
+    <a href="{{ url_for('board') }}" target="_blank" class="btn-plain">Open live board</a>
+    <a href="{{ url_for('download') }}" class="btn-plain">Download results</a>
+  </p>
+</div>
+{% if qualified %}<p class="mt-1 text-sm text-soft">"No backup" means the team would lose attendance if that scan were disputed.</p>{% endif %}
+{% if qualified %}
+<div class="mt-4 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  {% for r in qualified %}{{ team_pass(r, colours[r.team_id], waiting, pairs[r.team_id], fragile[r.team_id]) }}{% endfor %}
+</div>
+{% else %}
+<p class="panel mt-4 text-soft">No team has qualified yet. Add scans from the Upload page.</p>
+{% endif %}
+
+<section class="panel mt-8">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h2 class="text-lg font-extrabold">Shuffle proof</h2>
+      <p class="mt-1 text-sm text-soft">Recalculate everything in {{ shuffles }} random upload orders. Each square is one order.</p>
+    </div>
+    <button id="shuffle" class="btn" data-url="{{ url_for('shuffle') }}" {% if not store.records %}disabled{% endif %}>Shuffle the records</button>
+  </div>
+  <div id="squares" class="mt-5 flex flex-wrap gap-1" aria-hidden="true">
+    {% for _ in range(shuffles) %}<span class="size-3.5 rounded-xs bg-line"></span>{% endfor %}
+  </div>
+  <p id="shuffle-result" role="status" class="mt-4 min-h-6 font-bold"></p>
+</section>
+
+{% if unconfirmed %}
+<h2 class="mt-10 text-2xl font-extrabold">Not yet</h2>
+<div class="mt-4 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  {% for r in unconfirmed %}{{ team_pass(r, colours[r.team_id], waiting) }}{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

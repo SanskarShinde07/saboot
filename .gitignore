@@ -18,3 +18,8 @@ data/raw/
 .DS_Store
 .idea/
 .vscode/
+
+# Saved app data and local tools
+saved/
+.claude/
+node_modules/

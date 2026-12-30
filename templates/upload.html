@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Upload{% endblock %}
+{% block content %}
+{% macro setup_files() %}
+<form method="post" action="{{ url_for('setup') }}" enctype="multipart/form-data"
+      {% if ready %}data-confirm="Start again with these files? The current scans and decisions will be removed."{% endif %}>
+  <div class="grid gap-4 md:grid-cols-3">
+    {% for name, columns in [("events", "event_id, event_name, venue, window_start, window_end"), ("teams", "team_id, team_name, event_id, lead_code"), ("participants", "participant_code, team_id")] %}
+    <div><label for="{{ name }}" class="label">{{ name|capitalize }} CSV</label>
+      <input id="{{ name }}" name="{{ name }}" type="file" accept=".csv" required class="file" aria-describedby="{{ name }}-columns">
+      <p id="{{ name }}-columns" class="mt-1 text-xs text-soft">Columns: {{ columns }}</p></div>
+    {% endfor %}
+  </div>
+  <button class="btn-plain mt-4">Load these files</button>
+</form>
+{% endmacro %}
+
+<h1 class="text-2xl font-extrabold">Upload</h1>
+{% if not ready %}
+<section class="panel mt-4">
+  <h2 class="text-lg font-extrabold">First, who is registered?</h2>
+  <p class="mt-1 text-soft">The app needs the events, teams and participants before it can check any scan.</p>
+  <form method="post" action="{{ url_for('demo_teams') }}" class="mt-4"><button class="btn">Use the demo teams</button></form>
+  <p class="mt-6 mb-3 font-bold">Or load your own files</p>
+  {{ setup_files() }}
+</section>
+{% else %}
+<p class="mt-1 text-soft">{{ store.reference.teams|length }} teams, {{ store.reference.participants|length }} participants and {{ store.reference.events|length }} events are registered. Choose how to add scans.</p>
+
+<div class="mt-4 grid gap-3 sm:grid-cols-2">
+  {% for key, title, text in [("csv", "CSV files", "Load scan records from one or more files."), ("gates", "Gate simulator", "Act as the two gates and scan people one by one.")] %}
+  <a href="{{ url_for('upload', by=key) }}" {% if by == key %}aria-current="true"{% endif %}
+     class="rounded-2xl border-2 px-5 py-4 {{ 'border-act bg-white' if by == key else 'border-transparent bg-white/50 hover:bg-white' }}">
+    <span class="block text-lg font-extrabold">{{ title }}</span><span class="text-sm text-soft">{{ text }}</span></a>
+  {% endfor %}
+</div>
+
+{% if by == "csv" %}
+<section class="panel mt-4">
+  <h2 class="text-lg font-extrabold">Scan files</h2>
+  <form method="post" action="{{ url_for('scan_files') }}" enctype="multipart/form-data" class="mt-3">
+    <label for="files" class="label">CSV files, in any order</label>
+    <input id="files" name="files" type="file" accept=".csv" multiple required class="file" aria-describedby="scan-columns">
+    <p id="scan-columns" class="mt-1 text-xs text-soft">Columns: scan_id, participant_code, venue, scan_time. Optional: gate_id, upload_time</p>
+    <button class="btn mt-4">Add scans</button>
+  </form>
+  {% if is_demo %}
+  <h3 class="mt-7 font-extrabold">Demo files</h3>
+  <p class="mt-1 text-sm text-soft">Load the gates first, then the late scans.</p>
+  <div class="mt-3 flex flex-wrap gap-2">
+    <form method="post" action="{{ url_for('demo_gates') }}"><button class="btn-plain">1. Load both gates</button></form>
+    <form method="post" action="{{ url_for('demo_late') }}"><button class="btn-plain">2. Add the late scans</button></form>
+  </div>
+  {% endif %}
+</section>
+{% else %}
+<div class="mt-4 grid items-start gap-4 lg:grid-cols-2">
+  {% for g in gates %}
+  <section class="panel" aria-labelledby="gate-{{ g.id }}">
+    <div class="flex items-center justify-between gap-3">
+      <h2 id="gate-{{ g.id }}" class="text-lg font-extrabold">Gate {{ g.id }}
+        <span class="ml-1 rounded-full px-2.5 py-0.5 align-middle text-xs {{ 'bg-good text-white' if g.online else 'bg-warn' }}">{{ "Online" if g.online else "Offline" }}</span></h2>
+      <form method="post" action="{{ url_for('gate_connection') }}">
+        <input type="hidden" name="gate_id" value="{{ g.id }}">
+        <button name="online" value="{{ 'no' if g.online else 'yes' }}" class="btn-plain">{% if g.online %}Go offline{% elif g.held %}Reconnect and upload {{ g.held }}{% else %}Reconnect{% endif %}</button>
+      </form>
+    </div>
+
+    <form method="post" action="{{ url_for('gate_scan') }}" class="mt-4 grid gap-3 sm:grid-cols-2" data-gate>
+      <input type="hidden" name="gate_id" value="{{ g.id }}">
+      <div class="sm:col-span-2"><label for="who-{{ g.id }}" class="label">Participant</label>
+        <select id="who-{{ g.id }}" name="participant_code" class="field">
+          {% for team, members in people|groupby("team.team_id") %}
+          <optgroup label="{{ team }} {{ members[0].team.team_name }}">
+            {% for p in members %}
+            <option value="{{ p.code }}" data-venue="{{ p.event.venue }}" data-start="{{ p.event.window_start[:16]|replace(' ', 'T') }}" data-end="{{ p.event.window_end[:16]|replace(' ', 'T') }}"
+                    {% if p.code == g.person.code %}selected{% endif %}>{{ p.code }}{% if p.lead %} (lead){% endif %}</option>
+            {% endfor %}
+          </optgroup>
+          {% endfor %}
+          <option value="X99">X99 (not registered)</option>
+        </select>
+        <p data-hint class="mt-1 text-xs text-soft">Should scan at {{ g.person.event.venue }}, {{ g.person.event.window_start|short }} to {{ g.person.event.window_end|short }}</p></div>
+      <div><label for="venue-{{ g.id }}" class="label">Venue</label>
+        <select id="venue-{{ g.id }}" name="venue" class="field">
+          {% for venue in store.reference.events.values()|map(attribute="venue")|unique|sort %}<option {% if venue == g.person.event.venue %}selected{% endif %}>{{ venue }}</option>{% endfor %}
+        </select></div>
+      <div><label for="time-{{ g.id }}" class="label">Scan time</label>
+        <input id="time-{{ g.id }}" name="scan_time" type="datetime-local" required class="field" value="{{ g.clock[:16]|replace(' ', 'T') }}"></div>
+      <button class="btn sm:col-span-2">Scan</button>
+    </form>
+
+    <form method="post" action="{{ url_for('gate_resend') }}" class="mt-3 flex flex-wrap items-center gap-2">
+      <input type="hidden" name="gate_id" value="{{ g.id }}">
+      <span class="text-sm">Resend the last scan:</span>
+      <button name="changed" value="no" class="btn-plain py-1.5" {% if not g.log %}disabled{% endif %}>Exact repeat</button>
+      <button name="changed" value="yes" class="btn-plain py-1.5" {% if not g.log %}disabled{% endif %}>With a different time</button>
+    </form>
+
+    <h3 class="mt-5 text-sm font-extrabold">Latest from this gate</h3>
+    <ul class="mt-1 divide-y divide-line text-sm tabular-nums">
+      {% for e in g.log %}
+      <li class="flex flex-wrap items-center justify-between gap-x-3 py-2">
+        <span><b>{{ e.scan.scan_id }}</b> {{ e.scan.participant_code }}, {{ e.scan.venue }}, {{ e.scan.scan_time|short }}{% if e.kind != "Scan" %} <span class="text-soft">({{ e.kind|lower }})</span>{% endif %}</span>
+        <span class="font-bold {{ 'text-good' if e.status == 'Valid' else 'rounded bg-warn px-1.5' if e.queued or e.status == 'In conflict' else 'text-bad' }}">{{ e.status }}</span>
+      </li>
+      {% else %}<li class="py-2 text-soft">No scans yet.</li>{% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>
+{% endif %}
+
+<details class="panel mt-6">
+  <summary class="font-extrabold">Change the events, teams and participants</summary>
+  <p class="my-3 text-sm font-bold text-bad">This starts again and removes the current scans and decisions.</p>
+  {{ setup_files() }}
+</details>
+<form method="post" action="{{ url_for('reset') }}" class="mt-6" data-confirm="Remove all teams, scans, decisions and history? This can't be undone.">
+  <button class="text-sm font-bold text-bad underline underline-offset-4">Clear all data</button>
+</form>
+{% endif %}
+{% endblock %}

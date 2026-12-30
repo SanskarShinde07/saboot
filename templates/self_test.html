@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Self-test{% endblock %}
+{% block content %}
+{% macro results(title, text, checks) %}
+<section class="panel mt-5">
+  <h2 class="text-lg font-extrabold">{{ title }}</h2>
+  <p class="mt-1 text-sm text-soft">{{ text }}</p>
+  <ul class="mt-3 divide-y divide-line border-t border-line text-sm tabular-nums">
+    {% for c in checks %}
+    <li class="grid gap-x-6 gap-y-1 py-3 md:grid-cols-[1fr_1fr_1fr_4rem]">
+      <span><b>{{ c.name }}</b>{% if c.steps %}<span class="block text-soft">{{ c.steps }}</span>{% endif %}</span>
+      <span><span class="block text-xs text-soft">Expected</span>{{ c.expected }}</span>
+      <span><span class="block text-xs text-soft">App's answer</span>{{ c.actual }}</span>
+      <span class="self-center justify-self-start rounded-full px-3 py-1 font-bold text-white {{ 'bg-good' if c.passed else 'bg-bad' }}">{{ "Pass" if c.passed else "Fail" }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endmacro %}
+
+<div class="flex flex-wrap items-center justify-between gap-4">
+  <div><h1 class="text-2xl font-extrabold">Self-test</h1>
+    <p class="mt-1 max-w-2xl text-soft">Checks every rule using the demo files and simulated gates. Your own data isn't used or changed.</p></div>
+  <form method="post" action="{{ url_for('self_test') }}"><button class="btn">{{ "Run again" if checks else "Run all checks" }}</button></form>
+</div>
+{% if checks %}
+{% set all = checks.csv + checks.gates %}
+{% set passed = all|selectattr("passed")|list|length %}
+<p role="status" class="mt-5 rounded-xl px-5 py-3 font-bold text-white {{ 'bg-good' if passed == all|length else 'bg-bad' }}">{{ passed }} of {{ all|length }} checks passed</p>
+{{ results("CSV files", "The demo files, compared with answers we worked out by hand.", checks.csv) }}
+{{ results("Gate simulator", "Each check starts empty and uses team T01: Hall A, 09:00 to 10:00.", checks.gates) }}
+{% endif %}
+{% endblock %}

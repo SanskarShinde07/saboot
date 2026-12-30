@@ -1,0 +1,8 @@
+{% for r in rows %}
+{% set state = "Qualified" if r.completion_time else "Conflict" if "waiting for a volunteer" in r.reason else "Waiting" %}
+<li data-team="{{ r.team_id }}" data-state="{{ state }} {{ r.completion_time or '' }}" class="board-row">
+  <span class="text-[1.6em] leading-none {{ 'text-[#ffd23f]' if r.completion_time else 'text-white/50' }}">{{ r.completion_time|short if r.completion_time else "--:--" }}</span>
+  <span class="min-w-0 truncate">{{ r.team_name }}<span class="block truncate text-[.65em] text-[#b9d3cf]">{{ r.event_name }}</span></span>
+  <span class="rounded-sm py-1 text-center text-[.8em] {{ {'Qualified': 'bg-[#1a7550] text-white', 'Conflict': 'bg-[#ffd23f] text-[#17292b]', 'Waiting': 'bg-white/10 text-white'}[state] }}">{{ state }}</span>
+</li>
+{% else %}<li class="p-6 text-[#b9d3cf]">No teams loaded yet.</li>{% endfor %}

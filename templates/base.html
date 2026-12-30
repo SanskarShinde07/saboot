@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · Team check-in</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="mx-auto max-w-6xl px-4 pt-7 sm:px-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <p class="text-3xl font-extrabold tracking-tight">Team check-in</p>
+      {% if ready %}
+      <dl class="flex flex-wrap gap-2 tabular-nums">
+        {% for label, value, colour in [("Qualified", qualified|length, "bg-good text-white"), ("Unconfirmed", unconfirmed|length, "bg-[#b5480f] text-white"), ("Conflicts", conflicts|length, "bg-[#ffd166] text-ink"), ("Records", store.records|length, "bg-[#0b6a9c] text-white")] %}
+        <div class="flex items-baseline gap-2 rounded-full px-4 py-1.5 {{ colour }}">
+          <dt class="text-sm">{{ label }}</dt><dd class="text-lg font-extrabold">{{ value }}</dd></div>
+        {% endfor %}
+      </dl>
+      {% endif %}
+    </div>
+    <nav aria-label="Pages" class="mt-5 flex gap-1 overflow-x-auto pb-1">
+      {% for key, label in [("upload", "Upload"), ("teams", "Teams"), ("conflicts", "Conflicts"), ("changes", "Changes"), ("unconfirmed", "Unconfirmed"), ("self_test", "Self-test")] %}
+      <a href="{{ url_for(key) }}" {% if page == key %}aria-current="page"{% endif %}
+         class="flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-bold {{ 'bg-ink text-white' if page == key else 'hover:bg-white' }}">
+        {{ label }}{% if key == "conflicts" and ready and conflicts %}<span class="rounded-full bg-warn px-2 text-xs leading-5 text-ink">{{ conflicts|length }}</span>{% endif %}
+      </a>
+      {% endfor %}
+    </nav>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 pt-6 pb-16 sm:px-6">
+    {% for kind, message in get_flashed_messages(with_categories=true) %}
+    <p role="{{ 'alert' if kind == 'error' else 'status' }}"
+       class="mb-6 rounded-xl px-5 py-3 text-sm font-bold text-white {{ 'bg-bad' if kind == 'error' else 'bg-good' }}">{{ message }}</p>
+    {% endfor %}
+    {% if ready or page in ("upload", "self_test") %}
+      {% block content %}{% endblock %}
+    {% else %}
+      <div class="panel">
+        <h1 class="text-xl font-extrabold">No data yet</h1>
+        <p class="mt-2 text-soft">Load the teams first, then add scans from CSV files or the gate simulator.</p>
+        <a href="{{ url_for('upload') }}" class="btn mt-5">Go to Upload</a>
+      </div>
+    {% endif %}
+  </main>
+</body>
+</html>

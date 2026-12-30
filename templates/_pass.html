@@ -1,0 +1,42 @@
+{# One team's entry pass. `pairs` is its ranked list of valid pairs, or none to leave it out. #}
+{% macro team_pass(r, colour, waiting, pairs=none, fragile=none) %}
+{% set ok = r.status == "Qualified" %}
+<article class="pass" style="--c: {{ colour }}">
+  <div class="pass-main">
+    <h3 class="text-lg leading-tight font-extrabold break-words">{{ r.team_name }}</h3>
+    <p class="mt-0.5 text-sm text-soft">{{ r.team_id }} · {{ r.event_name }}</p>
+    {% if ok %}
+    <dl class="mt-3 grid grid-cols-[4.25rem_1fr] gap-y-0.5 text-sm tabular-nums">
+      <dt class="text-soft">Lead</dt><dd>{{ r.lead_scan.scan_id }} at {{ r.lead_scan.scan_time|short }}</dd>
+      <dt class="text-soft">Member</dt><dd>{{ r.member_scan.scan_id }} at {{ r.member_scan.scan_time|short }}</dd>
+    </dl>
+    {% if pairs %}
+    <p class="mt-2 text-sm">{% if fragile %}No backup for <b>{{ fragile|join(" or ") }}</b>{% else %}<b class="text-good">Every scan has a backup</b>{% endif %}</p>
+    <details class="mt-1 text-sm">
+      <summary class="font-bold text-act">Why this pair?</summary>
+      <ol class="mt-2 list-decimal space-y-0.5 pl-5 tabular-nums">
+        {% for p in pairs[:5] %}
+        <li class="{{ 'font-bold' if loop.first else 'text-soft' }}">{{ p.lead.scan_id }} + {{ p.member.scan_id }}, complete at {{ p.completion_time|short }}</li>
+        {% endfor %}
+      </ol>
+      {% set a, b = pairs[0], pairs[1] if pairs|length > 1 else none %}
+      <p class="mt-2">
+        {% if not b %}This is the team's only valid pair.
+        {% elif a.completion_time != b.completion_time %}Pair 1 was completed first.
+        {% elif a.lead.scan_id != b.lead.scan_id %}Pairs 1 and 2 finished together, so the smaller lead scan ID wins.
+        {% else %}Pairs 1 and 2 finished together with the same lead scan, so the smaller member scan ID wins.{% endif %}
+        {% if pairs|length > 5 %}Showing 5 of {{ pairs|length }} pairs.{% endif %}
+      </p>
+    </details>
+    {% endif %}
+    {% else %}
+    <p class="mt-3 text-sm">{{ r.reason }}</p>
+    {% endif %}
+  </div>
+  {% if ok %}
+  <div class="pass-stub"><span class="text-xs">Qualified at</span><span class="text-3xl leading-tight font-extrabold tabular-nums">{{ r.completion_time|short }}</span><span class="stamp" aria-hidden="true">{{ r.event_name }}</span></div>
+  {% else %}
+  <div class="pass-stub pass-off"><span class="font-extrabold">{{ "Conflict" if r.team_id in waiting else "Waiting" }}</span><span class="stamp" aria-hidden="true">{{ r.event_name }}</span></div>
+  {% endif %}
+</article>
+{% endmacro %}
